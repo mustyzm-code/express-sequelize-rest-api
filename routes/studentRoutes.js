@@ -22,11 +22,25 @@ router.post(
     '/',
     [
         body('name').notEmpty().withMessage('Name is required'),
-        body('email').isEmail().withMessage('Valid email required'),
+        body('email')
+        .trim() 
+        .notEmpty()
+        .withMessage('Email is required')
+        .bail() 
+        .isEmail()
+        .withMessage('Please sign useful email'),        
         body('program').notEmpty().withMessage('Program is required')
     ],
     async (req, res) => {
         const errors = validationResult(req);
+        const existingEmail = await student.findOne({
+            email: req.body.email})
+
+        if(existingEmail){
+            return res.status(409).json({
+                errors: "Email is already exist"
+            })
+        }
 
         if (!errors.isEmpty()) {
             console.log("errors:" + errors);
@@ -47,8 +61,14 @@ router.post(
 router.put(
     '/:id',
     [
-        body('name').notEmpty().withMessage('Name is required'),
-        body('email').isEmail().withMessage('Valid email required'),
+        body('name').trim().notEmpty().withMessage('Name is required'),
+        body('email')
+        .trim() 
+        .notEmpty()
+        .withMessage('E-posta alanı boş bırakılamaz')
+        .bail() 
+        .isEmail()
+        .withMessage('Geçerli bir e-posta adresi giriniz'),
         body('program').notEmpty().withMessage('Program is required')
     ],
     async (req, res) => {
